@@ -4,20 +4,33 @@ RCT builds a queryable graph of your codebase — files, functions, classes, cal
 routes, constraints — and serves it as a dashboard you can explore. This is a private
 beta: run it on your own machine and tell me what's useful and what's confusing.
 
-## Install (macOS, Apple Silicon)
+## Install or update (macOS on Apple Silicon, Linux on x86_64 or arm64)
 
-One line — no Python setup needed, `uv` fetches a matching interpreter:
+The same command installs and updates. No login and no Python setup needed: `uv` fetches a
+matching interpreter and picks the wheel for your machine. Linux needs glibc 2.28 or later.
 
 ```bash
-uv tool install --python 3.13 "ryans-context-toolbelt[langs] @ https://github.com/Ryan-Thurman/rct-dist/releases/download/v0.5.0/ryans_context_toolbelt-0.5.0-cp313-cp313-macosx_14_0_arm64.whl"
+uv tool install --reinstall --python 3.13 \
+  --find-links https://github.com/Ryan-Thurman/rct-dist/releases/expanded_assets/v0.6.0 \
+  "ryans-context-toolbelt[langs,docs]==0.6.0"
 ```
 
-`--python 3.13` matches the wheel; `[langs]` adds the Go/Rust/Java/Ruby parsers (without it those files are skipped).
+`[langs]` adds the Go, Rust, Java and Ruby parsers. Without it those files are skipped
+(Python, JS/TS and shell are always included). `[docs]` adds the PDF, Word, PowerPoint and
+Excel readers of `rct to-markdown`.
 
 > Need `uv`? `curl -LsSf https://astral.sh/uv/install.sh | sh`
-> Update later: re-run the command above with the new release URL plus `--reinstall`.
-> After upgrading, re-run `rct index` on your repos. A new release can change what is
-> parsed, and the first index after an upgrade does a full re-parse.
+> After an update, run `rct index` on your repos and restart open agent sessions.
+
+### Upgrading from v0.2.0 or earlier
+
+Graphs are now stored in SQLite (faster, no native database engine). Graphs built by
+an older version can't be read without the old engine, so start them over once:
+
+```bash
+rct clear --name <workspace>     # or delete ~/.rct/<workspace>.lbug*
+rct index /path/to/your/repo
+```
 
 ## Use it
 
@@ -30,25 +43,12 @@ Then open the printed URL (default <http://localhost:8000>). Start on **Overview
 the **Graph** and **Layers** views, search in the left rail, and click a node to inspect
 its callers/callees/usages/constraints.
 
-The **Run** view reindexes, measures CRAP and coverage, runs the security scan, code sweep
-and lint, and builds the **Scorecard** (under *Assess*) from the dashboard, one click each.
-
-## Use it from Cursor
-
-```bash
-cd /path/to/your/repo
-rct wire cursor --hooks          # MCP tools + rule + metrics hooks
-```
-
-Reload Cursor afterwards. It reads those files when a session starts.
-
 ## What needs what
 
 | Feature | Requirement |
 |---|---|
-| Dashboard, graph, search | nothing — works offline |
-| Security scan, code sweep, lint, scorecard | a one-time `rct scanners install` (downloads pinned scanners, their rules and trivy's ~1.8 GB vulnerability database) |
-| AI prose summaries | optional: a Cursor/Claude/Codex CLI seat (`rct summarize --cli …`) or an LLM API key |
+| Dashboard, graph, lexical search | nothing — works offline |
+| AI prose summaries | an LLM API key (optional) |
 
 ## Feedback
 
