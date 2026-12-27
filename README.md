@@ -11,8 +11,8 @@ matching interpreter and picks the wheel for your machine. Linux needs glibc 2.2
 
 ```bash
 uv tool install --reinstall --python 3.13 \
-  --find-links https://github.com/Ryan-Thurman/rct-dist/releases/expanded_assets/v0.6.0 \
-  "ryans-context-toolbelt[langs,docs]==0.6.0"
+  --find-links https://github.com/Ryan-Thurman/rct-dist/releases/expanded_assets/v0.7.0 \
+  "ryans-context-toolbelt[langs,docs]==0.7.0"
 ```
 
 `[langs]` adds the Go, Rust, Java and Ruby parsers. Without it those files are skipped
